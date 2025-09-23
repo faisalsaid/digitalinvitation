@@ -1,5 +1,10 @@
+import { Button } from "@/components/ui/button";
+
 export default function Home() {
   return (
-    <div>Halo Dunia</div>
+    <div>
+      <p>Halo Dunia</p>
+      <Button >Telusuri</Button>
+    </div>
   );
 }
