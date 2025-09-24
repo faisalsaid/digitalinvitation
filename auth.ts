@@ -72,51 +72,45 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
 
-    // authorized({ auth, request: { nextUrl } }) {
-    //   const user = auth?.user;
-    //   const isLoggedIn = !!user;
+    authorized({ auth, request: { nextUrl } }) {
+      const user = auth?.user;
+      const isLoggedIn = !!user;
 
-    //   const roleRedaksi = ['ADMIN', 'PEMRED', 'REDAKTUR', 'REPORTER', 'TESTER'];
+      const roleTenant = ['ADMIN', 'TENANT'];
 
-    //   const protectedRoutes = [
-    //     { prefix: '/dashboard', roles: roleRedaksi },
-    //     { prefix: '/posts', roles: roleRedaksi },
-    //     { prefix: '/asset', roles: roleRedaksi },
-    //     { prefix: '/profile', roles: roleRedaksi },
-    //     { prefix: '/projects', roles: roleRedaksi },
-    //   ];
+      const protectedRoutes = [{ prefix: '/dashboard', roles: roleTenant }];
 
-    //   const blockedWhenLoggedIn = ['/auth'];
+      const blockedWhenLoggedIn = ['/auth'];
 
-    //   // Verify if the route is protected and determine which role is required.
-    //   const matchedRoute = protectedRoutes.find((route) =>
-    //     nextUrl.pathname.startsWith(route.prefix),
-    //   );
+      // Verify if the route is protected and determine which role is required.
+      const matchedRoute = protectedRoutes.find((route) =>
+        nextUrl.pathname.startsWith(route.prefix),
+      );
 
-    //   const isBlockedRoute = blockedWhenLoggedIn.some((prefix) =>
-    //     nextUrl.pathname.startsWith(prefix),
-    //   );
+      const isBlockedRoute = blockedWhenLoggedIn.some((prefix) =>
+        nextUrl.pathname.startsWith(prefix),
+      );
 
-    //   // 🔒 Not logged in, but the route is protected.
-    //   if (!isLoggedIn && matchedRoute) {
-    //     return Response.redirect(new URL('/auth/login', nextUrl));
-    //   }
+      // 🔒 Not logged in, but the route is protected.
+      if (!isLoggedIn && matchedRoute) {
+        return Response.redirect(new URL('/auth/login', nextUrl));
+      }
 
-    //   // ✅ Logged in, but the role is not authorized.
-    //   if (matchedRoute && isLoggedIn) {
-    //     const allowedRoles = matchedRoute.roles;
-    //     if (!allowedRoles.includes(user.role)) {
-    //       return Response.redirect(new URL('/', nextUrl));
-    //       // return new Response('Forbidden: Insufficient role', { status: 403 });
-    //     }
-    //   }
+      // ✅ Logged in, but the role is not authorized.
+      if (matchedRoute && isLoggedIn) {
+        const allowedRoles = matchedRoute.roles;
+        if (!allowedRoles.includes(user.role)) {
+          return Response.redirect(new URL('/', nextUrl));
+          // return new Response('Forbidden: Insufficient role', { status: 403 });
+        }
+      }
 
-    //   // 🚫 Already logged in but redirected to /auth.
-    //   if (isLoggedIn && isBlockedRoute) {
-    //     return Response.redirect(new URL('/dashboard', nextUrl));
-    //   }
+      // 🚫 Already logged in but redirected to /auth.
+      if (isLoggedIn && isBlockedRoute) {
+        return Response.redirect(new URL('/dashboard', nextUrl));
+      }
 
-    //   return true;
-    // },
+      return true;
+    },
   },
 });
